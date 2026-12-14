@@ -81,3 +81,46 @@ func TestPlayerCanSpendResources(t *testing.T) {
 		t.Errorf("expected 2 resources remaining, got %d", player.Resources)
 	}
 }
+
+func TestPlayerCannotSpendMoreResourcesThanAvailable(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(3)
+
+	success := player.SpendResources(5)
+
+	if success {
+		t.Errorf("expected resource spending to fail")
+	}
+
+	if player.Resources != 3 {
+		t.Errorf("expected resources to remain at 4, got %d", player.Resources)
+	}
+}
+
+func TestPlayerCannotSpendNegativeResources(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(5)
+
+	success := player.SpendResources(-3)
+
+	if success {
+		t.Errorf("expected spending negative resources to fail")
+	}
+
+	if player.Resources != 5 {
+		t.Errorf("expected resources to remain at 5, got %d instead", player.Resources)
+	}
+}
+
+func TestPlayerCannotGainNegativeResources(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(3)
+	player.GainResources(-5)
+
+	if player.Resources != 3 {
+		t.Errorf("expected resources to remain at 3, got %d instead", player.Resources)
+	}
+}

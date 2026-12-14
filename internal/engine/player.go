@@ -32,6 +32,10 @@ func NewPlayer() *Player {
 }
 
 func (p *Player) GainResources(amount int) {
+	if amount < 0 {
+		return
+	}
+
 	p.Resources += amount
 
 	if p.Resources > MaxResources {
@@ -44,7 +48,7 @@ func (p *Player) GainResources(amount int) {
 }
 
 func (p *Player) SpendResources(amount int) bool {
-	if amount > p.Resources {
+	if amount < 0 || amount > p.Resources {
 		return false
 	}
 
