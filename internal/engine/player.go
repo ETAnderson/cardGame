@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 )
 
+const MaxResources = 10
+
 type Player struct {
 	ID          string
 	Health      int
@@ -26,5 +28,17 @@ func NewPlayer() *Player {
 		Resources:   0,
 		Hand:        []Card{},
 		Battlefield: []Card{},
+	}
+}
+
+func (p *Player) GainResources(amount int) {
+	p.Resources += amount
+
+	if p.Resources > MaxResources {
+		p.Resources = MaxResources
+	}
+
+	if p.Resources < 0 {
+		p.Resources = 0
 	}
 }

@@ -34,3 +34,34 @@ func TestNewPlayersHaveUniqueIDs(t *testing.T) {
 		t.Errorf("expected unique player IDs, got %q for both players", player1.ID)
 	}
 }
+
+func TestPlayerCanGainResources(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(3)
+
+	if player.Resources != 3 {
+		t.Errorf("expected 3 resources, got %d", player.Resources)
+	}
+}
+
+func TestPlayerCannotExceedMaxResources(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(8)
+	player.GainResources(5)
+
+	if player.Resources != 10 {
+		t.Errorf("expected maximum of 10 resources, got %d", player.Resources)
+	}
+}
+
+func TestPlayerCannotHaveNegativeResources(t *testing.T) {
+	player := NewPlayer()
+
+	player.GainResources(-5)
+
+	if player.Resources < 0 {
+		t.Errorf("expected resources to be at least 0, got %d", player.Resources)
+	}
+}
