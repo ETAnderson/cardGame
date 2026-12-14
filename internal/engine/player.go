@@ -42,3 +42,12 @@ func (p *Player) GainResources(amount int) {
 		p.Resources = 0
 	}
 }
+
+func (p *Player) SpendResources(amount int) bool {
+	if amount > p.Resources {
+		return false
+	}
+
+	p.Resources -= amount
+	return true
+}
