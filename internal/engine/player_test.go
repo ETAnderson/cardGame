@@ -25,3 +25,12 @@ func TestNewPlayer(t *testing.T) {
 		t.Errorf("expected player ID to not be empty")
 	}
 }
+
+func TestNewPlayersHaveUniqueIDs(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	if player1.ID == player2.ID {
+		t.Errorf("expected unique player IDs, got %q for both players", player1.ID)
+	}
+}
