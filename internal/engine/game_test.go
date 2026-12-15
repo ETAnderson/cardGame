@@ -75,3 +75,74 @@ func TestEndTurnDoesNothingWhenCurrentPlayerNotFound(t *testing.T) {
 		t.Errorf("expected current player ID to remain unchanged, got %q", game.CurrentPlayerID)
 	}
 }
+
+func TestNewGameStartsFirstPlayerWithOneResource(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	game := NewGame(player1, player2)
+
+	if game.GetCurrentPlayer().Resources != 1 {
+		t.Errorf("expected first player to start with one resource, got %d", game.GetCurrentPlayer().Resources)
+	}
+
+	if game.GetCurrentPlayer().MaxResources != 1 {
+		t.Errorf("expected first player to start with one maximum resource, got %d", game.GetCurrentPlayer().MaxResources)
+	}
+}
+
+func TestSecondPlayerStartsWithOneResource(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	game := NewGame(player1, player2)
+	game.EndTurn()
+
+	if player2.Resources != 1 {
+		t.Errorf("expected second player to start with 1 resource, got %d", player2.Resources)
+	}
+
+	if player2.MaxResources != 1 {
+		t.Errorf("expected second player's maximum resources to be 1, got %d", player2.MaxResources)
+	}
+}
+
+func TestEndTurnAdvancesResourcesForBothPlayers(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	game := NewGame(player1, player2)
+
+	game.EndTurn()
+
+	game.EndTurn()
+
+	if player1.Resources != 2 {
+		t.Errorf("expected player one to have 2 resources, got %d", player1.Resources)
+	}
+
+	game.EndTurn()
+
+	if player2.Resources != 2 {
+		t.Errorf("expected player two to have 2 resources, got %d", player2.Resources)
+	}
+}
+
+func TestEndTurnDoesNotExceedResourceCapacity(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	game := NewGame(player1, player2)
+
+	for i := 0; i < 20; i++ {
+		game.EndTurn()
+	}
+
+	if player1.MaxResources != MaxResourceCapacity {
+		t.Errorf("expected player one maximum to be %d, got %d", MaxResourceCapacity, player1.MaxResources)
+	}
+
+	if player2.MaxResources != MaxResourceCapacity {
+		t.Errorf("expected player two maximum to be %d, got %d", MaxResourceCapacity, player2.MaxResources)
+	}
+}

@@ -5,14 +5,16 @@ import (
 	"sync/atomic"
 )
 
-const MaxResources = 10
+const MaxResourceCapacity = 10
 
 type Player struct {
-	ID          string
-	Health      int
-	Resources   int
-	Hand        []Card
-	Battlefield []Card
+	ID                string
+	Health            int
+	Resources         int
+	MaxResources      int
+	Hand              []Card
+	Battlefield       []Card
+	HasTakenFirstTurn bool
 }
 
 type Card struct {
@@ -23,11 +25,12 @@ var playerIDCounter atomic.Uint64
 
 func NewPlayer() *Player {
 	return &Player{
-		ID:          fmt.Sprintf("player-%d", playerIDCounter.Add(1)),
-		Health:      20,
-		Resources:   0,
-		Hand:        []Card{},
-		Battlefield: []Card{},
+		ID:           fmt.Sprintf("player-%d", playerIDCounter.Add(1)),
+		Health:       20,
+		Resources:    0,
+		MaxResources: 1,
+		Hand:         []Card{},
+		Battlefield:  []Card{},
 	}
 }
 
@@ -38,8 +41,8 @@ func (p *Player) GainResources(amount int) {
 
 	p.Resources += amount
 
-	if p.Resources > MaxResources {
-		p.Resources = MaxResources
+	if p.Resources > MaxResourceCapacity {
+		p.Resources = MaxResourceCapacity
 	}
 
 	if p.Resources < 0 {
@@ -54,4 +57,12 @@ func (p *Player) SpendResources(amount int) bool {
 
 	p.Resources -= amount
 	return true
+}
+
+func (p *Player) AdvanceResources() {
+	if p.MaxResources < MaxResourceCapacity {
+		p.MaxResources++
+	}
+
+	p.Resources = p.MaxResources
 }
