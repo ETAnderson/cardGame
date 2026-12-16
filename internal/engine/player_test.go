@@ -213,3 +213,29 @@ func TestPlayersHaveIndependentDecks(t *testing.T) {
 		t.Errorf("expected player 2's deck to remain empty, got %d cards", len(player2.Deck.Cards))
 	}
 }
+
+func TestPlayerCanDrawCard(t *testing.T) {
+	player := NewPlayer()
+
+	player.Deck.Cards = append(player.Deck.Cards, Card{
+		Name: "Test Card",
+	})
+
+	success := player.DrawCard()
+
+	if !success {
+		t.Fatal("expected card draw to succeed")
+	}
+
+	if len(player.Hand) != 1 {
+		t.Fatalf("expected hand to contain 1 card, got %d", len(player.Hand))
+	}
+
+	if player.Hand[0].Name != "Test Card" {
+		t.Errorf("expected Test Card in hand, got %q", player.Hand[0].Name)
+	}
+
+	if len(player.Deck.Cards) != 0 {
+		t.Errorf("expected deck to be empty, got %d cards", len(player.Deck.Cards))
+	}
+}

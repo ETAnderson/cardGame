@@ -68,3 +68,15 @@ func (p *Player) AdvanceResources() {
 
 	p.Resources = p.MaxResources
 }
+
+func (p *Player) DrawCard() bool {
+	card := p.Deck.Draw()
+
+	if card == nil {
+		return false
+	}
+
+	p.Hand = append(p.Hand, *card)
+
+	return true
+}
