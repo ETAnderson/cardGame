@@ -1,12 +1,16 @@
 package engine
 
+import "math/rand"
+
 type Deck struct {
 	Cards []Card
 }
 
 func NewDeck(cards []Card) *Deck {
+	deckCards := make([]Card, len(cards))
+	copy(deckCards, cards)
 	return &Deck{
-		Cards: cards,
+		Cards: deckCards,
 	}
 }
 
@@ -18,4 +22,10 @@ func (d *Deck) Draw() *Card {
 	d.Cards = d.Cards[1:]
 
 	return &card
+}
+
+func (d *Deck) Shuffle() {
+	rand.Shuffle(len(d.Cards), func(i, j int) {
+		d.Cards[i], d.Cards[j] = d.Cards[j], d.Cards[i]
+	})
 }
