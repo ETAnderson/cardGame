@@ -12,6 +12,7 @@ type Player struct {
 	Health            int
 	Resources         int
 	MaxResources      int
+	Deck              *Deck
 	Hand              []Card
 	Battlefield       []Card
 	HasTakenFirstTurn bool
@@ -29,6 +30,7 @@ func NewPlayer() *Player {
 		Health:       20,
 		Resources:    0,
 		MaxResources: 1,
+		Deck:         NewDeck([]Card{}),
 		Hand:         []Card{},
 		Battlefield:  []Card{},
 	}

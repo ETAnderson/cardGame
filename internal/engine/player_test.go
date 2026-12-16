@@ -189,3 +189,27 @@ func TestNewPlayerHasNotTakenFirstTurn(t *testing.T) {
 		t.Errorf("expected new player to have HasTakenFirstTurn set to false")
 	}
 }
+
+func TestNewPlayerHasEmptyDesk(t *testing.T) {
+	player := NewPlayer()
+
+	if player.Deck == nil {
+		t.Fatal("expected player to have a deck, got nil")
+	}
+	if len(player.Deck.Cards) != 0 {
+		t.Errorf("expected deck to be empty, got %d cards", len(player.Deck.Cards))
+	}
+}
+
+func TestPlayersHaveIndependentDecks(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	player1.Deck.Cards = append(player1.Deck.Cards, Card{
+		Name: "Test Card",
+	})
+
+	if len(player2.Deck.Cards) != 0 {
+		t.Errorf("expected player 2's deck to remain empty, got %d cards", len(player2.Deck.Cards))
+	}
+}
