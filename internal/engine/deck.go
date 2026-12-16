@@ -24,8 +24,8 @@ func (d *Deck) Draw() *Card {
 	return &card
 }
 
-func (d *Deck) Shuffle() {
-	rand.Shuffle(len(d.Cards), func(i, j int) {
+func (d *Deck) Shuffle(rng *rand.Rand) {
+	rng.Shuffle(len(d.Cards), func(i, j int) {
 		d.Cards[i], d.Cards[j] = d.Cards[j], d.Cards[i]
 	})
 }

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"math/rand"
 	"testing"
 )
 
@@ -9,7 +10,8 @@ func TestNewGame(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 
 	if len(game.Players) != 2 {
 		t.Errorf("expected 2 players, got %d", len(game.Players))
@@ -24,7 +26,8 @@ func TestGetCurrentPlayer(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 
 	currentPlayer := game.GetCurrentPlayer()
 
@@ -37,7 +40,8 @@ func TestGetCurrentPlayerReturnsNilWhenNotFound(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 	game.CurrentPlayerID = "nonexistent-player"
 
 	currentPlayer := game.GetCurrentPlayer()
@@ -51,7 +55,8 @@ func TestEndTurn(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 	game.EndTurn()
 
 	if game.CurrentPlayerID != player2.ID {
@@ -69,7 +74,8 @@ func TestEndTurnDoesNothingWhenCurrentPlayerNotFound(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 	game.CurrentPlayerID = "nonexistent-player"
 
 	game.EndTurn()
@@ -83,7 +89,8 @@ func TestNewGameStartsFirstPlayerWithOneResource(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 
 	if game.GetCurrentPlayer().Resources != 1 {
 		t.Errorf("expected first player to start with one resource, got %d", game.GetCurrentPlayer().Resources)
@@ -98,7 +105,8 @@ func TestSecondPlayerStartsWithOneResource(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 	game.EndTurn()
 
 	if player2.Resources != 1 {
@@ -114,7 +122,8 @@ func TestEndTurnAdvancesResourcesForBothPlayers(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 
 	game.EndTurn()
 
@@ -135,7 +144,8 @@ func TestEndTurnDoesNotExceedResourceCapacity(t *testing.T) {
 	player1 := NewPlayer()
 	player2 := NewPlayer()
 
-	game := NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
 
 	for i := 0; i < 20; i++ {
 		game.EndTurn()
@@ -163,7 +173,8 @@ func TestNewGameDealsStartingHand(t *testing.T) {
 		)
 	}
 
-	NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	NewGame(player1, player2, rng)
 
 	if len(player1.Hand) != StartingHandSize {
 		t.Errorf("expected player1 to have %d cards, got %d", StartingHandSize, len(player1.Hand))
@@ -192,7 +203,8 @@ func TestNewGameDealsAvailableCardsWhenDeckIsSmall(t *testing.T) {
 		Card{Name: "Card 3"},
 	)
 
-	NewGame(player1, player2)
+	rng := rand.New(rand.NewSource(42))
+	NewGame(player1, player2, rng)
 
 	if len(player1.Hand) != 3 {
 		t.Errorf("expected player 1 to have 3 cards, got %d", len(player1.Hand))
@@ -200,5 +212,38 @@ func TestNewGameDealsAvailableCardsWhenDeckIsSmall(t *testing.T) {
 
 	if len(player2.Hand) != 0 {
 		t.Errorf("expected player 2 to have 0 cards, got %d", len(player2.Hand))
+	}
+}
+
+func TestNewGameShufflesDecksBeforeDealing(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	for i := 0; i < 10; i++ {
+		player1.Deck.Cards = append(player1.Deck.Cards,
+			Card{Name: fmt.Sprintf("P1 Card %d", i+1)})
+		player2.Deck.Cards = append(player2.Deck.Cards,
+			Card{Name: fmt.Sprintf("P2 Card %d", i+1)})
+	}
+
+	rng1 := rand.New(rand.NewSource(42))
+	rng2 := rand.New(rand.NewSource(42))
+
+	expectedPlayer1Deck := NewDeck(player1.Deck.Cards)
+	expectedPlayer2Deck := NewDeck(player2.Deck.Cards)
+
+	expectedPlayer1Deck.Shuffle(rng1)
+	expectedPlayer2Deck.Shuffle(rng1)
+
+	NewGame(player1, player2, rng2)
+
+	for i := 0; i < StartingHandSize; i++ {
+		if player1.Hand[i] != expectedPlayer1Deck.Cards[i] {
+			t.Fatalf("player 1 card %d was not dealt from shuffled deck", i)
+		}
+
+		if player2.Hand[i] != expectedPlayer2Deck.Cards[i] {
+			t.Fatalf("player 2 card %d was not dealt from shuffled deck", i)
+		}
 	}
 }

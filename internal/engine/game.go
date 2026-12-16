@@ -1,5 +1,9 @@
 package engine
 
+import (
+	"math/rand"
+)
+
 type Game struct {
 	Players         []*Player
 	CurrentPlayerID string
@@ -7,7 +11,7 @@ type Game struct {
 
 const StartingHandSize = 5
 
-func NewGame(player1, player2 *Player) *Game {
+func NewGame(player1, player2 *Player, rng *rand.Rand) *Game {
 	game := &Game{
 		Players:         []*Player{player1, player2},
 		CurrentPlayerID: player1.ID,
@@ -15,6 +19,9 @@ func NewGame(player1, player2 *Player) *Game {
 
 	player1.Resources = player1.MaxResources
 	player1.HasTakenFirstTurn = true
+
+	player1.Deck.Shuffle(rng)
+	player2.Deck.Shuffle(rng)
 
 	for i := 0; i < StartingHandSize; i++ {
 		player1.DrawCard()

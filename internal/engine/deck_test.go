@@ -1,6 +1,9 @@
 package engine
 
-import "testing"
+import (
+	"math/rand"
+	"testing"
+)
 
 func TestNewDeck(t *testing.T) {
 	cards := []Card{
@@ -72,7 +75,8 @@ func TestDeskShuffle(t *testing.T) {
 	originalCards := make([]Card, len(deck.Cards))
 	copy(originalCards, deck.Cards)
 
-	deck.Shuffle()
+	rng := rand.New(rand.NewSource(42))
+	deck.Shuffle(rng)
 
 	if len(deck.Cards) != len(originalCards) {
 		t.Errorf("expected deck to contain %d cards after shuffle, got %d", len(originalCards), len(deck.Cards))
@@ -107,5 +111,30 @@ func TestNewDeckCopiesCards(t *testing.T) {
 
 	if deck.Cards[0].Name != "Card 1" {
 		t.Errorf("expected deck to retain Card 1, got %q", deck.Cards[0].Name)
+	}
+}
+
+func TestDeckShuffleIsDeterministic(t *testing.T) {
+	cards := []Card{
+		{Name: "Card 1"},
+		{Name: "Card 2"},
+		{Name: "Card 3"},
+		{Name: "Card 4"},
+		{Name: "Card 5"},
+	}
+
+	deck1 := NewDeck(cards)
+	deck2 := NewDeck(cards)
+
+	rng1 := rand.New(rand.NewSource(42))
+	rng2 := rand.New(rand.NewSource(42))
+
+	deck1.Shuffle(rng1)
+	deck2.Shuffle(rng2)
+
+	for i := range deck1.Cards {
+		if deck1.Cards[i] != deck2.Cards[i] {
+			t.Fatal("expected identical seeds to produce identical shuffles")
+		}
 	}
 }
