@@ -1,6 +1,9 @@
 package engine
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestNewGame(t *testing.T) {
 	player1 := NewPlayer()
@@ -144,5 +147,58 @@ func TestEndTurnDoesNotExceedResourceCapacity(t *testing.T) {
 
 	if player2.MaxResources != MaxResourceCapacity {
 		t.Errorf("expected player two maximum to be %d, got %d", MaxResourceCapacity, player2.MaxResources)
+	}
+}
+
+func TestNewGameDealsStartingHand(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	for i := 0; i < 10; i++ {
+		player1.Deck.Cards = append(player1.Deck.Cards,
+			Card{Name: fmt.Sprintf("P1 Card %d", i+1)},
+		)
+		player2.Deck.Cards = append(player2.Deck.Cards,
+			Card{Name: fmt.Sprintf("P2 Card %d", i+1)},
+		)
+	}
+
+	NewGame(player1, player2)
+
+	if len(player1.Hand) != StartingHandSize {
+		t.Errorf("expected player1 to have %d cards, got %d", StartingHandSize, len(player1.Hand))
+	}
+
+	if len(player2.Hand) != StartingHandSize {
+		t.Errorf("expected player2 to have %d cards, got %d", StartingHandSize, len(player2.Hand))
+	}
+
+	if len(player1.Deck.Cards) != 5 {
+		t.Errorf("expected player 1 to have 5 cards remaining, got %d", len(player1.Deck.Cards))
+	}
+
+	if len(player2.Deck.Cards) != 5 {
+		t.Errorf("expected player 2 to have 5 cards remaining, got %d", len(player2.Deck.Cards))
+	}
+}
+
+func TestNewGameDealsAvailableCardsWhenDeckIsSmall(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	player1.Deck.Cards = append(player1.Deck.Cards,
+		Card{Name: "Card 1"},
+		Card{Name: "Card 2"},
+		Card{Name: "Card 3"},
+	)
+
+	NewGame(player1, player2)
+
+	if len(player1.Hand) != 3 {
+		t.Errorf("expected player 1 to have 3 cards, got %d", len(player1.Hand))
+	}
+
+	if len(player2.Hand) != 0 {
+		t.Errorf("expected player 2 to have 0 cards, got %d", len(player2.Hand))
 	}
 }

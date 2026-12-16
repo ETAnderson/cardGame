@@ -5,6 +5,8 @@ type Game struct {
 	CurrentPlayerID string
 }
 
+const StartingHandSize = 5
+
 func NewGame(player1, player2 *Player) *Game {
 	game := &Game{
 		Players:         []*Player{player1, player2},
@@ -13,6 +15,11 @@ func NewGame(player1, player2 *Player) *Game {
 
 	player1.Resources = player1.MaxResources
 	player1.HasTakenFirstTurn = true
+
+	for i := 0; i < StartingHandSize; i++ {
+		player1.DrawCard()
+		player2.DrawCard()
+	}
 
 	return game
 }
