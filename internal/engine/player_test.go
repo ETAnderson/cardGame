@@ -239,3 +239,41 @@ func TestPlayerCanDrawCard(t *testing.T) {
 		t.Errorf("expected deck to be empty, got %d cards", len(player.Deck.Cards))
 	}
 }
+
+func TestPlayerCannotDrawFromEmptyDeck(t *testing.T) {
+	player := NewPlayer()
+
+	success := player.DrawCard()
+
+	if success {
+		t.Errorf("expected drawing from an empty deck to fail")
+	}
+
+	if len(player.Hand) != 0 {
+		t.Errorf("expected hand to remain empty, got %d cards", len(player.Hand))
+	}
+}
+
+func TestPlayerDrawsCardsInDeckOrder(t *testing.T) {
+	player := NewPlayer()
+
+	player.Deck.Cards = append(player.Deck.Cards,
+		Card{Name: "Card 1"},
+		Card{Name: "Card 2"},
+		Card{Name: "Card 3"},
+	)
+
+	player.DrawCard()
+	player.DrawCard()
+	player.DrawCard()
+
+	if len(player.Hand) != 3 {
+		t.Fatalf("expected hand to contain 3 cards, got %d", len(player.Hand))
+	}
+
+	if player.Hand[0].Name != "Card 1" ||
+		player.Hand[1].Name != "Card 2" ||
+		player.Hand[2].Name != "Card 3" {
+		t.Errorf("cards were not drawn in deck order")
+	}
+}
