@@ -16,10 +16,14 @@ type Player struct {
 	Hand              []Card
 	Battlefield       []Card
 	HasTakenFirstTurn bool
+	FactionResources  int
 }
 
 type Card struct {
-	Name string
+	ID            string
+	Name          string
+	UniversalCost int
+	FactionCost   int
 }
 
 var playerIDCounter atomic.Uint64

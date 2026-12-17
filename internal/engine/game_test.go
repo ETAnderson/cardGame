@@ -276,3 +276,272 @@ func TestEndTurnDrawsCardForIncomingPlayer(t *testing.T) {
 		t.Errorf("expected player 1's hand to remain unchanged, got %d cards", len(player1.Hand))
 	}
 }
+
+func TestPlayCard(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
+
+	card := Card{
+		ID:            "card-1",
+		Name:          "Test Card",
+		UniversalCost: 2,
+		FactionCost:   1,
+	}
+
+	player1.Hand = append(player1.Hand, card)
+	player1.Resources = 5
+	player1.FactionResources = 3
+
+	playedCard, err := game.PlayCard("card-1")
+
+	if err != nil {
+		t.Fatalf("expected card to play successfully, got error: %v", err)
+	}
+
+	if playedCard.ID != card.ID {
+		t.Errorf("expected played card ID %q, got %q", card.ID, playedCard.ID)
+	}
+
+	if player1.Resources != 3 {
+		t.Errorf("expected 3 universal resources remaining, got %d", player1.Resources)
+	}
+
+	if player1.FactionResources != 2 {
+		t.Errorf("expected 2 faction resources remaining, got %d", player1.FactionResources)
+	}
+
+	if len(player1.Hand) != 0 {
+		t.Errorf("expected hand to be empty, got %d cards", len(player1.Hand))
+	}
+}
+
+func TestPlayCardInsufficientUniversalResources(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	game := NewGame(
+		player1,
+		player2,
+		rand.New(rand.NewSource(42)),
+	)
+
+	card := Card{
+		ID:            "card-1",
+		Name:          "Test Card",
+		UniversalCost: 3,
+		FactionCost:   1,
+	}
+
+	player1.Hand = append(player1.Hand, card)
+	player1.Resources = 2
+	player1.FactionResources = 3
+
+	playedCard, err := game.PlayCard("card-1")
+
+	if err == nil {
+		t.Fatal("expected an error when universal resources are insufficient")
+	}
+
+	if playedCard != nil {
+		t.Error("expected no card to be returned")
+	}
+
+	if len(player1.Hand) != 1 {
+		t.Errorf("expected card to remain in hand, got %d cards", len(player1.Hand))
+	}
+
+	if player1.Resources != 2 {
+		t.Errorf("expected universal resources to remain at 2, got %d", player1.Resources)
+	}
+
+	if player1.FactionResources != 3 {
+		t.Errorf("expected faction resources to remain at 3, got %d", player1.FactionResources)
+	}
+}
+
+func TestPlayCardInsufficientFactionResources(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card := Card{
+		ID:            "card-1",
+		Name:          "Test Card",
+		UniversalCost: 2,
+		FactionCost:   3,
+	}
+
+	player1.Hand = append(player1.Hand, card)
+	player1.Resources = 5
+	player1.FactionResources = 2
+
+	playedCard, err := game.PlayCard("card-1")
+
+	if err == nil {
+		t.Fatal("expected an error when faction resources are insufficient")
+	}
+
+	if playedCard != nil {
+		t.Error("expected no card to be returned")
+	}
+
+	if len(player1.Hand) != 1 {
+		t.Errorf("expected card to remain in hand, got %d cards", len(player1.Hand))
+	}
+
+	if player1.Resources != 5 {
+		t.Errorf("expected universal resources to remain at 5, got %d", player1.Resources)
+	}
+
+	if player1.FactionResources != 2 {
+		t.Errorf("expected faction resources to remain at 2, got %d", player1.FactionResources)
+	}
+}
+
+func TestPlayCardNotInHand(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	player1.Resources = 5
+	player1.FactionResources = 5
+
+	playedCard, err := game.PlayCard("missing-card")
+
+	if err == nil {
+		t.Fatal("expected an error when card is not in hand")
+	}
+
+	if playedCard != nil {
+		t.Error("expected no card to be returned")
+	}
+
+	if player1.Resources != 5 {
+		t.Errorf("expected universal resources to remain at 5, got %d", player1.Resources)
+	}
+
+	if player1.FactionResources != 5 {
+		t.Errorf("expected faction resources to remain at 5, got %d", player1.FactionResources)
+	}
+}
+
+func TestPlayCardOnlyCurrentPlayer(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card := Card{
+		ID:            "card-2",
+		Name:          "Player 2 Card",
+		UniversalCost: 1,
+	}
+
+	player2.Hand = append(player2.Hand, card)
+	player2.Resources = 5
+
+	playedCard, err := game.PlayCard("card-2")
+
+	if err == nil {
+		t.Fatal("expected an error when playing a card belonging to the other player")
+	}
+
+	if playedCard != nil {
+		t.Error("expected no card to be returned")
+	}
+
+	if len(player2.Hand) != 1 {
+		t.Errorf("expected player 2's card to remain in hand, got %d cards", len(player2.Hand))
+	}
+
+	if player2.Resources != 5 {
+		t.Errorf("expected player 2's resources to remain at 5, got %d", player2.Resources)
+	}
+}
+
+func TestPlayCardWithDuplicateNames(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card1 := Card{
+		ID:   "card-1",
+		Name: "Fireball",
+	}
+
+	card2 := Card{
+		ID:   "card-2",
+		Name: "Fireball",
+	}
+
+	player1.Hand = append(player1.Hand, card1, card2)
+	player1.Resources = 5
+
+	playedCard, err := game.PlayCard("card-2")
+
+	if err != nil {
+		t.Fatalf("expected card to play successfully, got error: %v", err)
+	}
+
+	if playedCard.ID != "card-2" {
+		t.Errorf("expected card-2 to be played, got %q", playedCard.ID)
+	}
+
+	if len(player1.Hand) != 1 {
+		t.Fatalf("expected 1 card remaining in hand, got %d", len(player1.Hand))
+	}
+
+	if player1.Hand[0].ID != "card-1" {
+		t.Errorf("expected card-1 to remain in hand, got %q", player1.Hand[0].ID)
+	}
+}
+
+func TestPlayCardWhenCurrentPlayerNotFound(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	game.CurrentPlayerID = "invalid-player"
+
+	playedCard, err := game.PlayCard("card-1")
+
+	if err == nil {
+		t.Fatal("expected an error when current player is not found")
+	}
+
+	if playedCard != nil {
+		t.Error("expected no card to be returned")
+	}
+}

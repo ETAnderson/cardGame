@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"errors"
 	"math/rand"
 )
 
@@ -63,4 +64,33 @@ func (g *Game) EndTurn() {
 			return
 		}
 	}
+}
+
+func (g *Game) PlayCard(cardID string) (*Card, error) {
+	player := g.GetCurrentPlayer()
+
+	if player == nil {
+		return nil, errors.New("current player not found")
+	}
+
+	for i, card := range player.Hand {
+		if card.ID == cardID {
+			if player.Resources < card.UniversalCost {
+				return nil, errors.New("not enough universal resources")
+			}
+
+			if player.FactionResources < card.FactionCost {
+				return nil, errors.New("not enough faction resources")
+			}
+
+			player.Resources -= card.UniversalCost
+			player.FactionResources -= card.FactionCost
+
+			player.Hand = append(player.Hand[:i], player.Hand[i+1:]...)
+
+			return &card, nil
+		}
+	}
+
+	return nil, errors.New("card not found in hand")
 }
