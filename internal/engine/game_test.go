@@ -545,3 +545,120 @@ func TestPlayCardWhenCurrentPlayerNotFound(t *testing.T) {
 		t.Error("expected no card to be returned")
 	}
 }
+
+func TestPlayCardAddsCardToPlayedCards(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card := Card{
+		ID:            "card-1",
+		Name:          "Test Card",
+		UniversalCost: 2,
+		FactionCost:   1,
+	}
+
+	player1.Hand = append(player1.Hand, card)
+	player1.Resources = 5
+	player1.FactionResources = 3
+
+	_, err := game.PlayCard("card-1")
+
+	if err != nil {
+		t.Fatalf("expected card to play successfully, got error: %v", err)
+	}
+
+	if len(game.PlayedCards) != 1 {
+		t.Fatalf("expected 1 played card, got %d", len(game.PlayedCards))
+	}
+
+	if game.PlayedCards[0].ID != "card-1" {
+		t.Errorf("expected card-1 in played cards, got %q", game.PlayedCards[0].ID)
+	}
+}
+
+func TestPlayMultipleCards(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card1 := Card{
+		ID:            "card-1",
+		Name:          "First Card",
+		UniversalCost: 1,
+	}
+
+	card2 := Card{
+		ID:            "card-2",
+		Name:          "Second Card",
+		UniversalCost: 2,
+	}
+
+	player1.Hand = append(player1.Hand, card1, card2)
+	player1.Resources = 5
+
+	_, err := game.PlayCard("card-1")
+	if err != nil {
+		t.Fatalf("expected first card to play successfully, got error: %v", err)
+	}
+
+	_, err = game.PlayCard("card-2")
+	if err != nil {
+		t.Fatalf("expected second card to play successfully, got error: %v", err)
+	}
+
+	if len(game.PlayedCards) != 2 {
+		t.Fatalf("expected 2 played cards, got %d", len(game.PlayedCards))
+	}
+
+	if game.PlayedCards[0].ID != "card-1" {
+		t.Errorf("expected first played card to be card-1, got %q", game.PlayedCards[0].ID)
+	}
+
+	if game.PlayedCards[1].ID != "card-2" {
+		t.Errorf("expected second played card to be card-2, got %q", game.PlayedCards[1].ID)
+	}
+}
+
+func TestFailedPlayDoesNotAddCardToPlayedCards(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(
+		player1,
+		player2,
+		rng,
+	)
+
+	card := Card{
+		ID:            "card-1",
+		Name:          "Expensive Card",
+		UniversalCost: 5,
+	}
+
+	player1.Hand = append(player1.Hand, card)
+	player1.Resources = 2
+
+	_, err := game.PlayCard("card-1")
+
+	if err == nil {
+		t.Fatal("expected an error when resources are insufficient")
+	}
+
+	if len(game.PlayedCards) != 0 {
+		t.Errorf("expected no played cards, got %d", len(game.PlayedCards))
+	}
+}

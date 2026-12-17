@@ -8,6 +8,7 @@ import (
 type Game struct {
 	Players         []*Player
 	CurrentPlayerID string
+	PlayedCards     []Card
 }
 
 const StartingHandSize = 5
@@ -87,6 +88,8 @@ func (g *Game) PlayCard(cardID string) (*Card, error) {
 			player.FactionResources -= card.FactionCost
 
 			player.Hand = append(player.Hand[:i], player.Hand[i+1:]...)
+
+			g.PlayedCards = append(g.PlayedCards, card)
 
 			return &card, nil
 		}
