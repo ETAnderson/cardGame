@@ -58,6 +58,8 @@ func (g *Game) EndTurn() {
 				player.AdvanceResources()
 			}
 
+			player.DrawCard()
+
 			return
 		}
 	}

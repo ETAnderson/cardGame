@@ -247,3 +247,32 @@ func TestNewGameShufflesDecksBeforeDealing(t *testing.T) {
 		}
 	}
 }
+
+func TestEndTurnDrawsCardForIncomingPlayer(t *testing.T) {
+	player1 := NewPlayer()
+	player2 := NewPlayer()
+
+	for i := 0; i < StartingHandSize+1; i++ {
+		player1.Deck.Cards = append(player1.Deck.Cards,
+			Card{Name: fmt.Sprintf("P1 Card %d", i+1)})
+
+		player2.Deck.Cards = append(player2.Deck.Cards,
+			Card{Name: fmt.Sprintf("P2 Card %d", i+1)})
+	}
+
+	rng := rand.New(rand.NewSource(42))
+	game := NewGame(player1, player2, rng)
+
+	initialPlayer1HandSize := len(player1.Hand)
+	initialPlayer2HandSize := len(player2.Hand)
+
+	game.EndTurn()
+
+	if len(player2.Hand) != initialPlayer2HandSize+1 {
+		t.Errorf("expected player 2 to draw one card, hand size went from %d to %d", initialPlayer2HandSize, len(player2.Hand))
+	}
+
+	if len(player1.Hand) != initialPlayer1HandSize {
+		t.Errorf("expected player 1's hand to remain unchanged, got %d cards", len(player1.Hand))
+	}
+}
